@@ -7,17 +7,36 @@ WORKDIR /app
 # Set environment variables
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    FLASK_APP=app.py
+    PORT=8000 \
+    HOST=0.0.0.0
+
+# Install system dependencies required for some Python packages
+RUN apt-get update && apt-get install -y \
+    gcc \
+    g++ \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
 
 # Copy requirements first for better layer caching
 COPY requirements.txt .
 
-# Install dependencies
+# Install Python dependencies
 RUN pip install --no-cache-dir -r requirements.txt
 
+# Download NLTK data and spaCy models (if needed)
+RUN python -c "import nltk; nltk.download('punkt', quiet=True); nltk.download('stopwords', quiet=True)" || true
+
 # Copy application code
-COPY app.py .
-COPY templates/ templates/
+COPY chara_scraper.py .
+COPY vector_db.py .
+COPY rag_engine.py .
+COPY web_interface.py .
+COPY start_web.py .
+COPY setup_rag.py .
+COPY update_content.py .
+
+# Create directories for data
+RUN mkdir -p chara_vector_db data logs
 
 # Create a non-root user for security
 RUN useradd -m -u 1000 appuser && \
@@ -27,11 +46,11 @@ RUN useradd -m -u 1000 appuser && \
 USER appuser
 
 # Expose port
-EXPOSE 5000
+EXPOSE 8000
 
-# Health check
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-    CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:5000/')"
+# Health check - check the health endpoint
+HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"
 
-# Run the application
-CMD ["python", "app.py"]
+# Run the web interface
+CMD ["python", "start_web.py"]

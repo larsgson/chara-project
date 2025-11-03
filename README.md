@@ -1,173 +1,74 @@
-# Python Hello World Web App
+# The Chara Project RAG System
 
-A minimal Python web application with a single "Update data" button, optimized for Docker deployment.
+This is a Retrieval-Augmented Generation (RAG) system that provides AI-powered question answering based exclusively on content from The Chara Project website (thecharaproject.com).
 
-## Features
+## What is The Chara Project?
 
-- Single-page web application built with Flask
-- One interactive button that updates data via AJAX
-- Modern, responsive UI with gradient design
-- Production-ready Docker configuration
-- Runs as non-root user for security
-- Built-in health checks
-- Minimal dependencies
+The Chara Project is a nonprofit organization focused on Bible study education. Their mission is to build confidence in studying the Bible on your own and with your neighbor, regardless of faith background. They developed the CHARA Bible Study Guide methodology:
 
-## Prerequisites
+- **C**ontext: Understanding the text surrounding the passage
+- **H**istory: Understanding the history and culture of the ancient world
+- **A**uthor: Understanding the author's purpose and writing style
+- **R**esearch: Digging deeper through word and translation study
+- **A**pply: Identifying how to apply the passage to your life
 
-- Docker and Docker Compose installed on your system
-- (Optional) Python 3.11+ for local development
+## System Components
 
-## Quick Start with Docker Compose (Recommended)
+1. **Web Scraper** (`chara_scraper.py`) - Scrapes content from thecharaproject.com
+2. **Vector Database** (`vector_db.py`) - Creates embeddings and manages retrieval
+3. **RAG Engine** (`rag_engine.py`) - Combines retrieval with text generation
+4. **Web Interface** (`web_interface.py`) - Provides a user-friendly web interface
 
-### Start the application
+## Quick Start
 
+### Option 1: Use the setup script (Recommended)
 ```bash
-# First time: copy environment template (optional, defaults work fine)
-cp .env.example .env
-
-# Start the application
-docker-compose up -d
+python setup_rag.py
 ```
 
-### Access the application
+### Option 2: Manual setup
+1. Install dependencies: `pip install -r requirements.txt`
+2. Run scraper: `python chara_scraper.py`
+3. Create vector database: `python vector_db.py`
+4. Test RAG engine: `python rag_engine.py`
+5. Start web interface: `python web_interface.py`
 
-Open your browser and navigate to:
-```
-http://localhost:5000
-```
+## Starting the System
 
-### Common Docker Compose Commands
+After setup, you can start the web interface:
 
-```bash
-# View logs
-docker-compose logs -f
+- Linux/Mac: `./start_rag.sh`
+- Windows: `start_rag.bat`
+- Or directly: `python web_interface.py`
 
-# Stop the application
-docker-compose down
+Then open http://localhost:8000 in your browser.
 
-# Restart the application
-docker-compose restart
+## Environment Variables
 
-# Rebuild and restart
-docker-compose up -d --build
+- `OPENAI_API_KEY` (optional): For better text generation using GPT-3.5
+- Without OpenAI key, the system uses template-based generation
 
-# View container stats
-docker stats
-```
+## Example Questions
 
-## Alternative: Using Docker Directly
+Try asking questions like:
+- "What is the CHARA method for Bible study?"
+- "How do I choose a Bible translation?"
+- "How can I engage my neighbor in Bible study?"
+- "What resources does The Chara Project offer?"
+- "How do I understand the context of a Bible passage?"
 
-### Build the Docker image
+## Files Generated
 
-```bash
-docker build -t py-hello-app:latest .
-```
+- `chara_content.json` - Scraped website content
+- `chara_vector_db/` - Vector database directory
+- `start_rag.sh` / `start_rag.bat` - Startup scripts
 
-### Run the container
+## Content Scope
 
-```bash
-docker run -d -p 5000:5000 --name py-hello-container py-hello-app:latest
-```
+This RAG system is specifically limited to content from The Chara Project website. It will not answer questions outside of Bible study methodology and The Chara Project's resources.
 
-### Docker Commands
+## Support
 
-```bash
-# View logs
-docker logs py-hello-container
+For questions about The Chara Project itself, visit: https://www.thecharaproject.com
 
-# Stop the container
-docker stop py-hello-container
-
-# Start the container
-docker start py-hello-container
-
-# Remove the container
-docker rm -f py-hello-container
-
-# View container stats
-docker stats py-hello-container
-```
-
-## Local Development (without Docker)
-
-### Install dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
-### Run the application
-
-```bash
-python app.py
-```
-
-The application will be available at `http://localhost:5000`
-
-## Deployment to Digital Ocean
-
-This application is optimized for deployment to Digital Ocean using Docker. The setup allows you to test everything locally before deploying to minimize cloud debugging.
-
-See **[DEPLOYMENT.md](DEPLOYMENT.md)** for complete Digital Ocean deployment instructions.
-
-Quick summary:
-1. Test locally with `docker-compose up`
-2. Create Ubuntu droplet on Digital Ocean
-3. Install Docker on droplet
-4. Deploy using the same docker-compose.yml
-5. Your local environment matches production exactly
-
-## Project Structure
-
-```
-.
-├── app.py              # Flask application entry point
-├── templates/
-│   └── index.html      # Single-page application UI
-├── requirements.txt    # Python dependencies
-├── Dockerfile          # Docker build configuration
-├── docker-compose.yml  # Docker Compose configuration for local and production
-├── .env.example        # Example environment configuration
-├── .dockerignore       # Files to exclude from Docker build
-├── DEPLOYMENT.md       # Digital Ocean deployment guide
-├── LICENSE             # MIT License
-└── README.md           # This file
-```
-
-## Docker Optimization Features
-
-- **Slim base image**: Uses `python:3.11-slim` for smaller image size
-- **Layer caching**: Requirements installed before copying application code
-- **Non-root user**: Application runs as user `appuser` (UID 1000)
-- **Health checks**: Automated container health monitoring
-- **Environment variables**: Optimized Python runtime settings
-- **.dockerignore**: Excludes unnecessary files from build context
-- **Docker Compose**: Single configuration for local and production environments
-
-## API Endpoints
-
-### `GET /`
-Returns the main HTML page with the interactive button.
-
-### `POST /update`
-Updates data and returns a JSON response with the current timestamp.
-
-**Response example:**
-```json
-{
-  "status": "success",
-  "message": "Data updated at 2025-10-29 09:22:47"
-}
-```
-
-## License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-## Author
-
-larsgson
+For technical issues with this RAG system, check the logs and error messages.
