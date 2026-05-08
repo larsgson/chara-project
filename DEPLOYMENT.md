@@ -108,7 +108,7 @@ cd /opt/chara-rag-project
 
 # Clone your repository (or use scp/rsync to copy files)
 # Option A: Using git
-git clone https://github.com/yourusername/chara-project.git .
+git clone git@github.com:larsgson/chara-project.git .
 
 # Option B: Using rsync from local machine (run from your local machine)
 # rsync -avz --exclude '.git' --exclude '__pycache__' --exclude 'chara_vector_db' /home/lgunnars/dev/bw/chara-project/ root@your_droplet_ip:/opt/chara-rag-project/
@@ -280,7 +280,7 @@ server {
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
-        
+
         # WebSocket support (if needed in future)
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
