@@ -34,9 +34,11 @@ COPY web_interface.py .
 COPY start_web.py .
 COPY setup_rag.py .
 COPY update_content.py .
+COPY chara_content.json .
+COPY chara_vector_db/ ./chara_vector_db/
 
 # Create directories for data
-RUN mkdir -p chara_vector_db data logs
+RUN mkdir -p data logs
 
 # Create a non-root user for security
 RUN useradd -m -u 1000 appuser && \
